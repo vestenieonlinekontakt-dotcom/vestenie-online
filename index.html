@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veštenie Online – Horoskopy a výklad kariet</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --primary: #5e3a87;
+      --primary-light: #7c52ab;
+      --gold: #c9a24b;
+      --text: #2d2638;
+      --muted: #6c637a;
+      --border: #ebe3d5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Georgia', serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: linear-gradient(180deg, #f6eefb 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header .badge {
+      display: inline-block;
+      font-family: sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 2.6rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--primary);
+      color: #fff;
+      font-family: sans-serif;
+      text-decoration: none;
+      padding: 13px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.15s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+    }
+
+    .btn-gold:hover {
+      background-color: #b58f3c;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    section {
+      margin-bottom: 56px;
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-family: sans-serif;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    /* Karta dňa */
+    .card-of-day-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(94, 58, 135, 0.06);
+    }
+
+    .tarot-card {
+      width: 220px;
+      min-height: 280px;
+      margin: 0 auto 22px;
+      background: linear-gradient(135deg, #5e3a87, #3e235c);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      color: #fdfaf5;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .tarot-card.revealed {
+      background: linear-gradient(135deg, #fffdf9, #f7f1e3);
+      color: var(--text);
+    }
+
+    .tarot-card h3 {
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .tarot-card.revealed h3 {
+      color: var(--primary);
+    }
+
+    .tarot-card p {
+      font-family: sans-serif;
+      font-size: 0.92rem;
+    }
+
+    /* Horoskopy */
+    .horoscope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .horoscope-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .horoscope-card h3 {
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 1.2rem;
+    }
+
+    .horoscope-card .dates {
+      font-family: sans-serif;
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .horoscope-card p {
+      font-family: sans-serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Formulár */
+    .form-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 28px;
+      max-width: 620px;
+      margin: 0 auto;
+      box-shadow: 0 8px 24px rgba(94, 58, 135, 0.06);
+    }
+
+    .free-tag {
+      display: inline-block;
+      background: #f0e8fa;
+      color: var(--primary);
+      font-family: sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-family: sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d9cfc0;
+      border-radius: 8px;
+      font-family: sans-serif;
+      font-size: 0.95rem;
+      background-color: #fffdfa;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      border-top: 1px solid var(--border);
+      font-family: sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">✨ Testovacia verzia zadarmo</div>
+    <h1>Veštenie Online</h1>
+    <p>Osobný výklad kariet, horoskopy a odpoveď na tvoju otázku priamo do e-mailu. V rámci otvorenia stránky sú výklady dočasne úplne zadarmo.</p>
+    <a href="#otazka" class="btn">Položiť otázku zadarmo</a>
+  </header>
+
+  <main>
+    <!-- Karta dňa -->
+    <section id="karta-dna">
+      <h2>Karta dňa</h2>
+      <p class="section-subtitle">Sústreď sa na svoj dnešný zámer a otoč si kartu.</p>
+      <div class="card-of-day-box">
+        <div class="tarot-card" id="tarotCard">
+          <h3 id="cardTitle">✦</h3>
+          <p id="cardText">Klikni na tlačidlo nižšie a odkry svoju dnešnú správu.</p>
+        </div>
+        <button class="btn btn-gold" onclick="drawCard()">Otočiť kartu dňa</button>
+      </div>
+    </section>
+
+    <!-- Horoskopy -->
+    <section id="horoskopy">
+      <h2>Rýchly horoskop</h2>
+      <p class="section-subtitle">Krátke posolstvo pre tvoj týždeň</p>
+      <div class="horoscope-grid">
+        <div class="horoscope-card">
+          <h3>Baran</h3>
+          <span class="dates">21. 3. – 19. 4.</span>
+          <p>Dobrý čas na nové začiatky. Neboj sa urobiť prvý krok, ktorý už dlho odkladáš.</p>
+        </div>
+        <div class="horoscope-card">
+          <h3>Býk</h3>
+          <span class="dates">20. 4. – 20. 5.</span>
+          <p>Zameraj sa na pokoj a stabilitu. Malá radosť v súkromí ti zlepší celú náladu.</p>
+        </div>
+        <div class="horoscope-card">
+          <h3>Blíženci</h3>
+          <span class="dates">21. 5. – 20. 6.</span>
+          <p>Čaká ťa zaujímavý rozhovor. Počúvaj pozorne – medzi riadkami sa skrýva dobrá rada.</p>
+        </div>
+        <div class="horoscope-card">
+          <h3>Rak</h3>
+          <span class="dates">21. 6. – 22. 7.</span>
+          <p>Dôveruj svojej intuícii. V týchto dňoch ti presne napovie, komu venovať energiu.</p>
+        </div>
+        <div class="horoscope-card">
+          <h3>Lev</h3>
+          <span class="dates">23. 7. – 22. 8.</span>
+          <p>Tvoja energia priťahuje pozornosť. Využi ju na niečo, čo ťa úprimne baví.</p>
+        </div>
+        <div class="horoscope-card">
+          <h3>Panna</h3>
+          <span class="dates">23. 8. – 22. 9.</span>
+          <p>Uprac si nielen v plánoch, ale aj v hlave. Menej detailov ti prinesie viac pokoja.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulár -->
+    <section id="otazka">
+      <h2>Osobný výklad do e-mailu</h2>
+      <p class="section-subtitle">Napíš svoju otázku a odpoveď ti pošlem priamo do schránky.</p>
+
+      <div class="form-box">
+        <div style="text-align: center;">
+          <span class="free-tag">Momentálne 0 € (spúšťacia fáza)</span>
+        </div>
+
+        <form action="https://formspree.io/f/xqpbggyv" method="POST">
+          <div class="form-group">
+            <label for="name">Tvoje meno (alebo prezývka)</label>
+            <input type="text" id="name" name="name" placeholder="Napr. Anna" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Tvoj e-mail (sem ti pošlem odpoveď)</label>
+            <input type="email" id="email" name="email" placeholder="napr. anna@email.sk" required />
+          </div>
+
+          <div class="form-group">
+            <label for="zodiac">Znamenie zverokruhu</label>
+            <select id="zodiac" name="zodiac">
+              <option value="Neuvedené">Nechcem uviesť</option>
+              <option value="Baran">Baran</option>
+              <option value="Býk">Býk</option>
+              <option value="Blíženci">Blíženci</option>
+              <option value="Rak">Rak</option>
+              <option value="Lev">Lev</option>
+              <option value="Panna">Panna</option>
+              <option value="Váhy">Váhy</option>
+              <option value="Škorpión">Škorpión</option>
+              <option value="Strelec">Strelec</option>
+              <option value="Kozorožec">Kozorožec</option>
+              <option value="Vodnár">Vodnár</option>
+              <option value="Ryby">Ryby</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="question">Tvoja otázka</label>
+            <textarea id="question" name="question" placeholder="Opýtaj sa na lásku, školu, prácu alebo to, čo ťa práve trápi..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%;">Odoslať otázku zadarmo</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Veštenie Online | Kontakt: vestenie.online.kontakt@gmail.com</p>
+    <p style="margin-top: 6px; font-size: 0.78rem;">Stránka slúži výhradne na zábavné a inšpiratívne účely.</p>
+  </footer>
+
+  <script>
+    const cards = [
+      { title: "Slnko", text: "Prichádza jasnosť a dobrá energia. Ver tomu, na čom pracuješ." },
+      { title: "Hviezda", text: "Nádej a nové inšpirácie. Veci sa postupne dávajú do poriadku." },
+      { title: "Sila", text: "Máš v sebe viac trpezlivosti a odvahy, než si myslíš." },
+      { title: "Koleso šťastia", text: "Čaká ťa nečakaný obrat alebo nová príležitosť. Buď otvorený zmene." },
+      { title: "Mesiac", text: "Daj na svoj vnútorný pocit. Nie všetko je teraz jasné na prvý pohľad." },
+      { title: "Kúzelník", text: "Máš všetko, čo potrebuješ, aby si urobil prvý krok." }
+    ];
+
+    function drawCard() {
+      const cardEl = document.getElementById("tarotCard");
+      const titleEl = document.getElementById("cardTitle");
+      const textEl = document.getElementById("cardText");
+      const random = cards[Math.floor(Math.random() * cards.length)];
+
+      cardEl.classList.add("revealed");
+      titleEl.textContent = random.title;
+      textEl.textContent = random.text;
+    }
+  </script>
+</body>
+</html>
